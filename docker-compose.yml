@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: rideapp-postgres
+    environment:
+      POSTGRES_DB: ride_app
+      POSTGRES_USER: ride_user
+      POSTGRES_PASSWORD: ride_pass
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: rideapp-redis
+    ports:
+      - "6379:6379"
