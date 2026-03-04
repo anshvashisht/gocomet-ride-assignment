@@ -1,25 +1,61 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useEffect, useState } from "react";
+import DriverList from "./components/DriverList";
+import RideList from "./components/RideList";
+import { fetchAvailableDrivers, fetchRides, createRide } from "./api";
+import { subscribeToDriverUpdates, subscribeToRideUpdates } from "./sse";
 
-function App() {
+const App = () => {
+  const [drivers, setDrivers] = useState([]);
+  const [rides, setRides] = useState([]);
+  const [pickup, setPickup] = useState("");
+  const [drop, setDrop] = useState("");
+
+  useEffect(() => {
+    // Initial fetch
+    fetchAvailableDrivers().then(setDrivers);
+    fetchRides().then(setRides);
+
+    // Subscribe to live updates
+    const driverEvent = subscribeToDriverUpdates(setDrivers);
+    const rideEvent = subscribeToRideUpdates(setRides);
+
+    return () => {
+      driverEvent.close();
+      rideEvent.close();
+    };
+  }, []);
+
+  const handleCreateRide = async () => {
+    if (!pickup || !drop) return alert("Enter pickup and drop locations");
+    await createRide(pickup, drop);
+    setPickup("");
+    setDrop("");
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "20px" }}>
+      <h1>Ride Assignment Dashboard</h1>
+
+      <div style={{ marginBottom: "20px" }}>
+        <input
+          type="text"
+          placeholder="Pickup"
+          value={pickup}
+          onChange={(e) => setPickup(e.target.value)}
+        />
+        <input
+          type="text"
+          placeholder="Drop"
+          value={drop}
+          onChange={(e) => setDrop(e.target.value)}
+        />
+        <button onClick={handleCreateRide}>Create Ride</button>
+      </div>
+
+      <DriverList drivers={drivers} />
+      <RideList rides={rides} />
     </div>
   );
-}
+};
 
 export default App;
